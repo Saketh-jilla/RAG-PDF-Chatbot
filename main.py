@@ -39,8 +39,14 @@ def process_pdf(file_path):
 
     return {"pages": len(pages), "chunks": len(chunks)}
 def ask_rag(question):
-    results = vector_db.similarity_search(question, k=3)
+    results_with_score = vector_db.similarity_search_with_score(question, k=3)
+
+    if not results_with_score or results_with_score[0][1] > 1.7:
+        return {"answer": "I don't know.", "sources": []}
+
+    results = [doc for doc, score in results_with_score]
     context = "\n\n".join([doc.page_content for doc in results])
+    # rest of your function stays same from prompt onwards
 
     prompt = f"""
 Answer only from the context below.
