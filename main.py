@@ -16,13 +16,7 @@ vector_db = Chroma(
 )
 
 llm = ChatGroq(model="openai/gpt-oss-20b")
-
-while True:
-    question = input("\nAsk a question (type exit to stop): ")
-
-    if question.lower() == "exit":
-        break
-
+def ask_rag(question):
     results = vector_db.similarity_search(question, k=3)
     context = "\n\n".join([doc.page_content for doc in results])
 
@@ -37,7 +31,16 @@ Question: {question}
 """
 
     response = llm.invoke(prompt)
+    sources = [doc.metadata.get("page", 0) + 1 for doc in results]
 
-    print("\nANSWER:")
-    print(response.content)
-    print("Sources pages:", [doc.metadata["page"] + 1 for doc in results])
+    return {"answer": response.content, "sources": sources}
+
+if __name__ == "__main__":
+    while True:
+        question = input("\nAsk a question (type exit to stop): ")
+        if question.lower() == "exit":
+            break
+        result = ask_rag(question)
+        print("\nANSWER:")
+        print(result["answer"])
+        print("Sources pages:", result["sources"])
