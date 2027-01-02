@@ -28,7 +28,6 @@ def process_pdf(file_path):
     )
     chunks = splitter.split_documents(pages)
 
-    # Clear old PDF data so answers don't mix
     vector_db.delete_collection()
 
     vector_db = Chroma.from_documents(
